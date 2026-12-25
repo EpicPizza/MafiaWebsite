@@ -12,7 +12,6 @@ export const AVAILABLE_EXTENSIONS: ExtensionInfo[] = [
     { name: 'Daykill', emoji: '🔫', description: 'Adds day kill functionality to Mafia Bot.', priority: [] },
     { name: 'Mafia Stats', emoji: '📊', description: 'Tracks mafia stats throughout the game.', priority: [] },
     { name: 'Mayors', emoji: '🗳️', description: 'Includes mayors and similar roles in games.', priority: ['onVote', 'onVotes'] },
-    { name: 'Starboard', emoji: '✨', description: 'Adds a starboard for mafia channel!', priority: [] },
     { name: 'Threads', emoji: '💬', description: 'Creates threads in dms between players.', priority: [] },
     { name: 'Upick', emoji: '🖋️', description: 'Used to open dm channels early in upick games.', priority: [] },
     { name: 'Wills', emoji: '🪦', description: "Set a will for when you're hammered.", priority: [] },
