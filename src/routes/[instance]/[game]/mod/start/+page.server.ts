@@ -1,3 +1,4 @@
+import { getServerStatuses } from '$lib/Discord/check.server.js';
 import { getGameByID } from '$lib/Discord/game.server.js';
 import { isMod } from '$lib/Discord/mod.server.js';
 import { getUsers } from '$lib/Discord/users.server.js';
@@ -19,5 +20,10 @@ export async function load({ params, locals, url }) {
     const state = await getGameState(instance, game.id);
     if(state.started) error(400, "Game started!");
 
-    return { extensions: state.extensions, game: game, users: await getUsers(instance, game.signups), loaded: true };
+    const [users, serverStatuses] = await Promise.all([
+        getUsers(instance, game.signups),
+        getServerStatuses(instance, game.signups),
+    ]);
+
+    return { extensions: state.extensions, game: game, users: users, serverStatuses: serverStatuses, loaded: true };
 }

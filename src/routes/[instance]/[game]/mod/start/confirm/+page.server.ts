@@ -27,6 +27,9 @@ export async function load({ params, locals, url }) {
     const state = await getGameState(instance, game.id);
     if(state.started) error(400, "Game started!");
 
+    const unconfirmed = game.signups.filter(signup => !game.confirmations.includes(signup));
+    if(unconfirmed.length > 0) error(400, "Confirmations incomplete!");
+
     const db = firebaseAdmin.getFirestore();
 
     const ref = await db.collection('queue').add({
