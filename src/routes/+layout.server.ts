@@ -1,12 +1,9 @@
-import { env } from '$env/dynamic/private';
+import { getFirestoreDatabaseId } from '$lib/Firebase/firebase.server';
 
 export async function load({ locals }) {
-    console.log(locals);
-
-    console.log("hi!");
-
     return {
         token: locals.token,
         profile: locals.profile,
+        database: getFirestoreDatabaseId(),
     }
 }

@@ -6,7 +6,7 @@
 
     let { children, data } = $props();
 
-    const client = firebaseClient((() => data.profile)());
+    const client = firebaseClient((() => data.profile)(), (() => data.database)());
 
     $effect(() => {
         client.clientInit(data.token);

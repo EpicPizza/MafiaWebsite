@@ -2,7 +2,7 @@ import { goto, invalidateAll } from "$app/navigation";
 import { initializeApp, type FirebaseApp } from "firebase/app";
 import { type Auth, getAuth as getFirebaseAuth, GoogleAuthProvider, onAuthStateChanged, signInWithCredential, signInWithEmailAndPassword, signInWithRedirect, signInWithPopup, createUserWithEmailAndPassword, updateCurrentUser, updateProfile, sendEmailVerification, updateEmail, reauthenticateWithCredential, EmailAuthProvider, updatePassword, validatePassword, sendPasswordResetEmail, signInWithCustomToken } from "firebase/auth";
 import { getFirestore as getFirebaseFirestore, type Firestore, type Unsubscribe, doc, getDoc, onSnapshot } from "firebase/firestore";
-import { browser } from "$app/environment";
+import { browser, dev } from "$app/environment";
 import type { UserInfo as ClientUserInfo } from "firebase/auth";
 import { env } from "$env/dynamic/public";
 import { custom } from "zod";
@@ -17,7 +17,7 @@ export interface User {
 
 export type Client = ReturnType<typeof firebaseClient>;
 
-export function firebaseClient(preload: Omit<User, "preload"> | undefined = undefined) {
+export function firebaseClient(preload: Omit<User, "preload"> | undefined = undefined, databaseId?: string | null) {
     let app: FirebaseApp | undefined = undefined;
     let auth: Auth | undefined = undefined;
     let firestore: Firestore | undefined = undefined;
@@ -46,11 +46,12 @@ export function firebaseClient(preload: Omit<User, "preload"> | undefined = unde
 
     const getFirestore = (): Firestore => {
         if (firestore == undefined) {
-            if (env.PUBLIC_DEV == "TRUE") {
-                firestore = getFirebaseFirestore(getApp());
-            } else {
-                firestore = getFirebaseFirestore(getApp(), "main");
-            }
+            const resolvedDb = databaseId !== undefined
+                ? databaseId
+                : ((env.PUBLIC_DEV !== undefined ? env.PUBLIC_DEV === "TRUE" : dev) ? null : "main");
+            firestore = resolvedDb
+                ? getFirebaseFirestore(getApp(), resolvedDb)
+                : getFirebaseFirestore(getApp());
         }
 
         return firestore;

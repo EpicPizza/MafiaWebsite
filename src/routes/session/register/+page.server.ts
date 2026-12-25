@@ -3,6 +3,7 @@ import { redirect } from "@sveltejs/kit";
 import * as arctic from "arctic";
 import { getAllowed } from "../users.server";
 import { safeParse } from "$lib/tools";
+import { getSessionCookieOptions } from "$lib/env.server";
 
 export async function load({ request, cookies, url }) {
     const session = safeParse(cookies.get("__session") ?? "-");
@@ -19,9 +20,7 @@ export async function load({ request, cookies, url }) {
         redirectTo: redirectTo,
         step: 0,
     }), {
-        domain: env.DEV === "TRUE" ? undefined : "frcmafia.com",
-        secure: true, // set to false in localhost
-        path: "/",
+        ...getSessionCookieOptions(url),
         httpOnly: true,
         maxAge: 60 * 10 // 10 min
     });

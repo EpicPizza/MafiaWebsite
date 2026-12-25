@@ -1,5 +1,6 @@
 import { env } from "$env/dynamic/private";
 import { firebaseAdmin } from "$lib/Firebase/firebase.server.js";
+import { getSessionCookieOptions } from "$lib/env.server";
 import { error, redirect } from "@sveltejs/kit";
 import * as arctic from "arctic";
 import type { APIUser } from "../../../hooks.server";
@@ -54,9 +55,7 @@ export async function GET({ url, cookies }) {
         id: user.id,
         step: 1,
     }), {
-        domain: env.DEV === "TRUE" ? undefined : "frcmafia.com",
-        secure: true, // set to false in localhost
-        path: "/",
+        ...getSessionCookieOptions(url),
         httpOnly: true,
         maxAge: 60 * 5
     });

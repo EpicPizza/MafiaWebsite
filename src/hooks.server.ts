@@ -3,15 +3,15 @@ import { error } from 'console';
 export interface APIUser { id: string; username: string; avatar: string | null; }
 import { getInstance, getInstances, type Instance } from '$lib/Discord/instance.server';
 import { getGameByID, type Game } from '$lib/Discord/game.server';
-import { env } from '$env/dynamic/private';
+import { isLocalRequest } from '$lib/env.server';
 
 export const handle = (async ({ event, resolve }) => {
     const origin = event.url.origin;
     event.locals.origin = origin ?? undefined;
 
-    console.log(origin, origin == "https://undefined");
+    const local = isLocalRequest(event.url);
 
-    if (origin && !(origin == "https://frcmafia.com" || origin == "https://undefined") && env.DEV != "TRUE") {
+    if (!local && origin && !(origin == "https://frcmafia.com" || origin == "https://undefined")) {
         return new Response(null, {
             status: 307,
             headers: { location: "https://frcmafia.com" + event.url.pathname + event.url.search }
@@ -125,7 +125,7 @@ export const handle = (async ({ event, resolve }) => {
     response.headers.set("X-Frame-Options", "SAMEORIGIN");
     response.headers.set("X-Content-Type-Options", "nosniff");
     response.headers.set('Access-Control-Allow-Credentials', 'true');
-    response.headers.set('Access-Control-Allow-Origin', 'https://frcmafia.com');
+    response.headers.set('Access-Control-Allow-Origin', local && origin ? origin : 'https://frcmafia.com');
     response.headers.set('Vary', 'Origin');
 
     return response;

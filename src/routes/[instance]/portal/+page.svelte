@@ -7,6 +7,7 @@
     import User from '../../User.svelte';
     import { page } from '$app/state';
     import Input from '$lib/Input.svelte';
+    import { dev } from '$app/environment';
 
     const { data } = $props();
 
@@ -18,7 +19,7 @@
     let call = $state({ initiated: false, sent: false, received: false, result: undefined as any });
 
     async function startCommand() {
-        const response = await fetch('https://api.frcmafia.com/' + data.instance.id + '/command', {
+        const response = await fetch((dev ? '' : 'https://api.frcmafia.com') + '/' + data.instance.id + '/command', {
             method: "POST",
             credentials: "include",
             body: JSON.stringify({

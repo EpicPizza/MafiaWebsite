@@ -1,17 +1,17 @@
-import { env } from "$env/dynamic/private";
+import { getSessionCookieOptions } from "$lib/env.server";
 import { json, type RequestHandler } from "@sveltejs/kit";
 
-export const POST = (async ({ request, cookies }) => {
-  cookies.delete("__session", { 
-    domain: env.DEV === "TRUE" ? undefined : "frcmafia.com",
-    path: "/" 
+export const POST = (async ({ cookies, url }) => {
+  const cookieOptions = getSessionCookieOptions(url);
+
+  cookies.delete("__session", {
+    domain: cookieOptions.domain,
+    path: cookieOptions.path,
   });
   cookies.set("__session", "", {
-    domain: env.DEV === "TRUE" ? undefined : "frcmafia.com",
+    ...cookieOptions,
     maxAge: 0,
     httpOnly: true,
-    secure: true,
-    path: "/",
     sameSite: "lax",
   });
 

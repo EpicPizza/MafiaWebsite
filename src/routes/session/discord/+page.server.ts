@@ -5,6 +5,7 @@ import { getAllowed } from "../users.server";
 import { safeParse } from "$lib/tools";
 import { error } from "@sveltejs/kit";
 import { firebaseAdmin } from "$lib/Firebase/firebase.server";
+import { getSessionCookieOptions } from "$lib/env.server";
 
 export async function load({ request, cookies, url }) {
     const redirectTo = url.searchParams.get("redirect") ?? "/";
@@ -39,9 +40,7 @@ export async function load({ request, cookies, url }) {
         id: user.id,
         step: 1,
     }), {
-        domain: env.DEV === "TRUE" ? undefined : "frcmafia.com",
-        secure: true, // set to false in localhost
-        path: "/",
+        ...getSessionCookieOptions(url),
         httpOnly: true,
         maxAge: 60 * 5
     });

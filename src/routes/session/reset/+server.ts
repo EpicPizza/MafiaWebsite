@@ -1,4 +1,4 @@
-import { env } from "$env/dynamic/private";
+import { getSessionCookieOptions } from "$lib/env.server";
 import {
   firebaseAdmin,
   getUser,
@@ -6,7 +6,7 @@ import {
 import { error, json, type RequestHandler } from "@sveltejs/kit";
 import type { DecodedIdToken } from "firebase-admin/auth";
 
-export const POST = (async ({ request, cookies }) => {
+export const POST = (async ({ cookies, url }) => {
   const authorized = await getUser(cookies.get("__session") ?? "---");
 
   if (authorized) {
@@ -14,9 +14,10 @@ export const POST = (async ({ request, cookies }) => {
 
     await firebaseAdmin.getAuth().revokeRefreshTokens(token.sub); //tldr signs out all devices
 
-    cookies.delete("session", { 
-      domain: env.DEV === "TRUE" ? undefined : "frcmafia.com",
-      path: "/" 
+    const cookieOptions = getSessionCookieOptions(url);
+    cookies.delete("__session", {
+      domain: cookieOptions.domain,
+      path: cookieOptions.path,
     });
 
     return json({ deletion: "success" });

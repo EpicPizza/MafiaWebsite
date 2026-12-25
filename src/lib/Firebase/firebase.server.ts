@@ -5,6 +5,14 @@ import FirebaseAdmin from 'firebase-admin';
 const firebaseAuth = FirebaseAdmin.auth;
 import type { Auth, DecodedIdToken, UserRecord } from 'firebase-admin/auth';
 import { type Firestore, getFirestore as getFirebaseFirestore } from 'firebase-admin/firestore';
+export function getFirestoreDatabaseId(): string | null {
+    if (env.FIREBASE_DATABASE) {
+        return env.FIREBASE_DATABASE === '(default)' ? null : env.FIREBASE_DATABASE;
+    }
+    const isDev = env.DEV !== undefined ? env.DEV === 'TRUE' : dev;
+    return isDev ? null : 'main';
+}
+
 export let firebaseAdmin = getFirebaseAdmin();
 
 function getFirebaseAdmin() {
@@ -49,11 +57,10 @@ function getFirebaseAdmin() {
 
     const getFirestore = (): Firestore => {
         if (firestore == undefined) {
-            if (env.DEV == "TRUE") {
-                firestore = getFirebaseFirestore(getFirebaseApp());
-            } else {
-                firestore = getFirebaseFirestore(getFirebaseApp(), "main");
-            }
+            const databaseId = getFirestoreDatabaseId();
+            firestore = databaseId
+                ? getFirebaseFirestore(getFirebaseApp(), databaseId)
+                : getFirebaseFirestore(getFirebaseApp());
             firestore.settings({ ignoreUndefinedProperties: true });
         }
 
